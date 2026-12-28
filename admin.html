@@ -44,7 +44,6 @@ th{background:#f4f7fb;font-weight:700}
 <div id="loginErr" class="err" hidden></div>
 <p class="m">Only approved admin emails can sign in.</p>
 </div>
-
 <div id="app" hidden>
 <div class="card">
 <div class="row">
@@ -60,6 +59,19 @@ th{background:#f4f7fb;font-weight:700}
 </main>
 <script>
 const SB='https://wotuxveritzrhscsadpk.supabase.co',KEY='sb_publishable_HyxDY6a-N5k38iTN0nMIaA_wHb7b07U';
+if(location.hash.includes('access_token') && location.hash.includes('type=recovery')){
+document.body.innerHTML='<div style="max-width:400px;margin:60px auto;padding:20px;font-family:Inter,sans-serif"><h2>Reset your password</h2><input id="np" type="password" placeholder="New password" style="width:100%;padding:12px;margin-bottom:10px;border:1px solid #ddd;border-radius:10px"><input id="cp" type="password" placeholder="Confirm password" style="width:100%;padding:12px;margin-bottom:10px;border:1px solid #ddd;border-radius:10px"><button id="rb" style="width:100%;padding:12px;background:#0a6be8;color:#fff;border:0;border-radius:10px;font-weight:700">Update password</button><div id="rm" style="margin-top:10px;color:#a12622"></div></div>';
+document.getElementById('rb').onclick=async()=>{
+const np=document.getElementById('np').value,cp=document.getElementById('cp').value,m=document.getElementById('rm');
+if(np.length<6){m.textContent='Password must be at least 6 characters.';return}
+if(np!==cp){m.textContent='Passwords do not match.';return}
+const tok=location.hash.match(/access_token=([^&]+)/)[1];
+const r=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{'content-type':'application/json','apikey':KEY,'Authorization':'Bearer '+tok},body:JSON.stringify({password:np})});
+if(r.ok){m.style.color='#155724';m.textContent='Password updated! Redirecting...';setTimeout(()=>{location.href='/safari-booking/admin.html'},2000)}
+else{m.textContent='Error updating password.'}
+};
+throw new Error('Password reset mode');
+}
 const $=i=>document.getElementById(i),esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let tok=localStorage.getItem('adm_token');
 function hdr(){const on=!!tok;$('hdr').hidden=!on;$('login').hidden=on;$('app').hidden=!on;if(on){const e=localStorage.getItem('adm_email')||'';$('who').textContent=e}}
