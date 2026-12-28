@@ -19,7 +19,7 @@ button.green{background:#1fa855}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border-bottom:1px solid var(--l);padding:8px;text-align:left;vertical-align:top}
 th{background:#f4f7fb;font-weight:700}
-.jeep{margin-bottom:16px}
+.jeep{margin-bottom:16px;overflow-x:auto}
 .jeep h3{background:#0a1f44;color:#fff;padding:8px 12px;border-radius:10px;margin:0 0 8px;font-size:16px}
 .badge{padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
 .pending{background:#fff3cd;color:#856404}.confirmed{background:#d4edda;color:#155724}.rejected{background:#f8d7da;color:#721c24}.cancelled{background:#e2e3e5;color:#383d41}.expired{background:#e2e3e5;color:#383d41}
@@ -59,16 +59,21 @@ th{background:#f4f7fb;font-weight:700}
 </main>
 <script>
 const SB='https://wotuxveritzrhscsadpk.supabase.co',KEY='sb_publishable_HyxDY6a-N5k38iTN0nMIaA_wHb7b07U';
-if(location.hash.includes('access_token') && location.hash.includes('type=recovery')){
+const hp=new URLSearchParams(location.hash.slice(1));
+if(hp.get('error')){alert('Reset link error: '+(hp.get('error_description')||hp.get('error')));history.replaceState(null,'',location.pathname)}
+if(hp.get('type')==='recovery' && hp.get('access_token')){
+localStorage.removeItem('adm_token');
 document.body.innerHTML='<div style="max-width:400px;margin:60px auto;padding:20px;font-family:Inter,sans-serif"><h2>Reset your password</h2><input id="np" type="password" placeholder="New password" style="width:100%;padding:12px;margin-bottom:10px;border:1px solid #ddd;border-radius:10px"><input id="cp" type="password" placeholder="Confirm password" style="width:100%;padding:12px;margin-bottom:10px;border:1px solid #ddd;border-radius:10px"><button id="rb" style="width:100%;padding:12px;background:#0a6be8;color:#fff;border:0;border-radius:10px;font-weight:700">Update password</button><div id="rm" style="margin-top:10px;color:#a12622"></div></div>';
 document.getElementById('rb').onclick=async()=>{
 const np=document.getElementById('np').value,cp=document.getElementById('cp').value,m=document.getElementById('rm');
-if(np.length<6){m.textContent='Password must be at least 6 characters.';return}
+if(np.length<12){m.textContent='Password must be at least 12 characters.';return}
 if(np!==cp){m.textContent='Passwords do not match.';return}
-const tok=location.hash.match(/access_token=([^&]+)/)[1];
-const r=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{'content-type':'application/json','apikey':KEY,'Authorization':'Bearer '+tok},body:JSON.stringify({password:np})});
-if(r.ok){m.style.color='#155724';m.textContent='Password updated! Redirecting...';setTimeout(()=>{location.href='/safari-booking/admin.html'},2000)}
-else{m.textContent='Error updating password.'}
+try{
+const r=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{'content-type':'application/json','apikey':KEY,'Authorization':'Bearer '+hp.get('access_token')},body:JSON.stringify({password:np})});
+const j=await r.json();
+if(r.ok){m.style.color='#155724';m.textContent='Password updated! Redirecting...';setTimeout(()=>{location.href=location.pathname},2000)}
+else{m.textContent=j.msg||j.error_description||'Error updating password.'}
+}catch(x){m.textContent=x.message}
 };
 throw new Error('Password reset mode');
 }
@@ -77,7 +82,7 @@ let tok=localStorage.getItem('adm_token');
 function hdr(){const on=!!tok;$('hdr').hidden=!on;$('login').hidden=on;$('app').hidden=!on;if(on){const e=localStorage.getItem('adm_email')||'';$('who').textContent=e}}
 async function signIn(){const e=$('email').value.trim().toLowerCase(),p=$('pass').value;$('loginErr').hidden=true;
 try{const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'content-type':'application/json','apikey':KEY},body:JSON.stringify({email:e,password:p})});const j=await r.json();if(!r.ok||!j.access_token)throw new Error(j.error_description||j.msg||'Login failed');
-const u=j.user;const ok=await fetch(SB+'/rest/v1/admin_users?select=email&email=eq.'+encodeURIComponent(e),{headers:{apikey:KEY,Authorization:'Bearer '+j.access_token}}).then(r=>r.json());
+const ok=await fetch(SB+'/rest/v1/admin_users?select=email&email=eq.'+encodeURIComponent(e),{headers:{apikey:KEY,Authorization:'Bearer '+j.access_token}}).then(r=>r.json());
 if(!Array.isArray(ok)||!ok.length)throw new Error('This email is not an admin.');
 tok=j.access_token;localStorage.setItem('adm_token',tok);localStorage.setItem('adm_email',e);hdr();load()}
 catch(x){$('loginErr').hidden=false;$('loginErr').textContent=x.message}}
@@ -90,11 +95,11 @@ if(s)url+='&sess=eq.'+encodeURIComponent(s);
 if(st)url+='&status=eq.'+encodeURIComponent(st);
 if(q)url+='&or=(name.ilike.*'+encodeURIComponent(q)+'*,whatsapp.ilike.*'+encodeURIComponent(q)+'*,ref.ilike.*'+encodeURIComponent(q)+'*)';
 try{const r=await fetch(url,{headers:{apikey:KEY,Authorization:'Bearer '+tok}});if(!r.ok){if(r.status===401)throw new Error('Session expired');throw new Error('HTTP '+r.status)}
-const rows=await r.json();render(rows)}catch(x){$('out').innerHTML='<div class="err">'+esc(x.message)+'</div>';if(x.message==='Session expired'){tok=null;hdr()}}}
+const rows=await r.json();render(rows)}catch(x){$('out').innerHTML='<div class="err">'+esc(x.message)+'</div>';if(x.message==='Session expired'){localStorage.removeItem('adm_token');tok=null;hdr()}}}
 function render(rows){const byJeep={};rows.forEach(b=>{(byJeep[b.jeep_no]=byJeep[b.jeep_no]||[]).push(b)});
 let h='';const keys=Object.keys(byJeep).sort((a,b)=>a-b);
 if(!keys.length){$('out').innerHTML='<p class="m">No bookings for this filter.</p>';return}
-keys.forEach(jn=>{h+='<div class="card jeep"><h3>Jeep '+jn+'</h3><table><tr><th>Ref</th><th>Name</th><th>WhatsApp</th><th>Session</th><th>Adults</th><th>Kids</th><th>Seats</th><th>Total</th><th>Status</th><th></th></tr>';
+keys.forEach(jn=>{h+='<div class="card jeep"><h3>Jeep '+esc(jn)+'</h3><table><tr><th>Ref</th><th>Name</th><th>WhatsApp</th><th>Session</th><th>Adults</th><th>Kids</th><th>Seats</th><th>Total</th><th>Status</th><th></th></tr>';
 byJeep[jn].forEach(b=>{
 const tot=(b.price_pp||0)*(b.adults||0);
 h+='<tr><td>'+esc(b.ref)+'</td><td>'+esc(b.name)+'</td><td>'+esc(b.whatsapp)+'</td><td>'+esc(b.sess)+'</td><td>'+esc(b.adults)+'</td><td>'+esc((b.kids||[]).length)+'</td><td>'+esc(b.seated)+'</td><td>LKR '+Number(tot).toLocaleString()+'</td><td><span class="badge '+esc(b.status)+'">'+esc(b.status)+'</span></td><td class="actions">'+
