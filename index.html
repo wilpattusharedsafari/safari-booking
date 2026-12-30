@@ -162,4 +162,29 @@ P=function(){
 const p=oldP(),raw=$('w').value.trim(),d=raw.replace(/\D/g,''),c=cc.value;
 p.whatsapp=raw.startsWith('+')||c==='other'?'+'+d:c?'+'+c+d.replace(/^0+/,''):'';
 return p};
+  document.head.insertAdjacentHTML('beforeend','<style>.seat.off{flex-direction:column;line-height:1.1}.seat.off::before{content:"Booked";font-size:10px}</style>');
+
+const ccx=document.createElement('input');
+ccx.inputMode='numeric';ccx.placeholder='Code';ccx.maxLength=4;ccx.hidden=true;
+ccx.style.cssText='width:85px;flex:none';
+cc.after(ccx);
+$('w').style.minWidth='0';
+cc.addEventListener('change',()=>{ccx.hidden=cc.value!=='other'});
+
+const prevP=P;
+P=function(){
+const p=prevP(),raw=$('w').value.trim();
+if(cc.value==='other'&&!raw.startsWith('+')){
+const c=ccx.value.replace(/\D/g,'');
+p.whatsapp=c?'+'+c+raw.replace(/\D/g,'').replace(/^0+/,''):'';
+}
+return p};
+
+const tn=$('tx').querySelector('p');
+const oldUpd=updVeh;
+updVeh=function(){
+oldUpd();
+const t=$('tr').value;
+tn.hidden=!(t==='other'||(t==='anuradhapura'&&!$('vh').value));
+};
 </script></body></html>
