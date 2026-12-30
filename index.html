@@ -139,4 +139,28 @@ $('f').hidden=true;const d=$('done');d.hidden=false;d.innerHTML='<h2>Request rec
 catch(x){e.className='err';e.textContent=x.message;$('go').disabled=false;if(SITEKEY&&window.turnstile){turnstile.reset();tok=''}}};
 $('qabox').innerHTML=QA.map(x=>'<div class="qa"><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>').join('');
 $('d').min=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10);$('d').value='';seats(0,0);change();
+ <script>
+const oldEst=estimate;
+estimate=function(p,pl){
+let h=oldEst(p,pl);
+if(p.meals.b)h=h.replace('Breakfast: ','Breakfast ('+p.meals.b+' × '+rs(PR.b)+'): ');
+if(p.meals.l)h=h.replace('Lunch: ','Lunch ('+p.meals.l+' × '+rs(PR.l)+'): ');
+if(p.naturalist){
+h=h.replace(/<div class="m">Not included yet: ([^<]*?)\. We will confirm the cost on WhatsApp\.<\/div>/,(m,list)=>{const r=list.split(', ').filter(x=>x!=='naturalist');return r.length?m.replace(list,r.join(', ')):''});
+h+='<div class="m">Your naturalist share is included in the price per adult.</div>';
+}
+return h};
+
+const cc=document.createElement('select');
+cc.id='cc';cc.style.cssText='width:130px;flex:none';
+cc.innerHTML='<option value="">Code</option>'+[['LK',94],['UK',44],['DE',49],['FR',33],['NL',31],['IT',39],['ES',34],['CH',41],['AT',43],['BE',32],['PL',48],['US/CA',1],['AU',61],['IN',91],['CN',86],['RU',7],['IL',972]].map(c=>'<option value="'+c[1]+'">'+c[0]+' +'+c[1]+'</option>').join('')+'<option value="other">Other</option>';
+$('w').parentNode.querySelector('b').replaceWith(cc);
+$('w').placeholder='Phone number';
+
+const oldP=P;
+P=function(){
+const p=oldP(),raw=$('w').value.trim(),d=raw.replace(/\D/g,''),c=cc.value;
+p.whatsapp=raw.startsWith('+')||c==='other'?'+'+d:c?'+'+c+d.replace(/^0+/,''):'';
+return p};
+</script>
 </script></body></html>
