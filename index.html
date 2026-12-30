@@ -139,7 +139,7 @@ $('f').hidden=true;const d=$('done');d.hidden=false;d.innerHTML='<h2>Request rec
 catch(x){e.className='err';e.textContent=x.message;$('go').disabled=false;if(SITEKEY&&window.turnstile){turnstile.reset();tok=''}}};
 $('qabox').innerHTML=QA.map(x=>'<div class="qa"><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>').join('');
 $('d').min=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10);$('d').value='';seats(0,0);change();
- <script>
+
 const oldEst=estimate;
 estimate=function(p,pl){
 let h=oldEst(p,pl);
@@ -162,5 +162,4 @@ P=function(){
 const p=oldP(),raw=$('w').value.trim(),d=raw.replace(/\D/g,''),c=cc.value;
 p.whatsapp=raw.startsWith('+')||c==='other'?'+'+d:c?'+'+c+d.replace(/^0+/,''):'';
 return p};
-</script>
 </script></body></html>
