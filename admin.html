@@ -114,4 +114,27 @@ try{const r=await fetch(SB+'/rest/v1/bookings?ref=eq.'+encodeURIComponent(ref),{
 window.act=act;
 $('load').onclick=load;['fdate','fsess','fstat','fsearch'].forEach(i=>$(i).addEventListener('change',load));
 if(tok){hdr();load()}else{hdr()}
+const up=document.createElement('div');
+$('out').before(up);
+async function upcoming(){
+if(!tok)return;
+const today=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10);
+const r=await fetch(SB+'/rest/v1/bookings?select=safari_date,sess,jeep_no,seated,status&status=in.(pending,confirmed)&safari_date=gte.'+today+'&order=safari_date.asc,sess.asc,jeep_no.asc',{headers:{apikey:KEY,Authorization:'Bearer '+tok}});
+if(!r.ok){up.textContent='Booked dates error: HTTP '+r.status;return}
+const g={};
+(await r.json()).forEach(b=>{
+const k=b.safari_date+b.sess+b.jeep_no;
+const x=g[k]=g[k]||{d:b.safari_date,s:b.sess,j:b.jeep_no,n:0,p:0};
+x.n+=b.seated;if(b.status==='pending')x.p++;
+});
+up.innerHTML='<p><b>Booked dates</b></p>';
+Object.values(g).forEach(x=>{
+const b=document.createElement('button');
+b.className='sec';b.style.cssText='display:block;width:100%;text-align:left;margin-bottom:8px';
+b.textContent=x.d+' · '+({morning:'Morning',evening:'Evening',full:'Full-Day'})[x.s]+(x.j>1?' · Jeep '+x.j:'')+' · '+x.n+'/5 seats · '+(x.p?'🟡 '+x.p+' pending':'✅ confirmed');
+b.onclick=()=>{$('fdate').value=x.d;$('fsess').value=x.s;$('fstat').value='';$('fsearch').value='';load()};
+up.appendChild(b);
+});
+}
+new MutationObserver(upcoming).observe($('out'),{childList:true});
 </script></body></html>
