@@ -93,6 +93,7 @@ const s=$('fsess').value,st=$('fstat').value,q=$('fsearch').value.trim();
 let url=SB+'/rest/v1/bookings?select=*&safari_date=eq.'+d+'&order=jeep_no.asc,created_at.asc';
 if(s)url+='&sess=eq.'+encodeURIComponent(s);
 if(st)url+='&status=eq.'+encodeURIComponent(st);
+else url+='&status=in.(pending,confirmed)';                
 if(q)url+='&or=(name.ilike.*'+encodeURIComponent(q)+'*,whatsapp.ilike.*'+encodeURIComponent(q)+'*,ref.ilike.*'+encodeURIComponent(q)+'*)';
 try{const r=await fetch(url,{headers:{apikey:KEY,Authorization:'Bearer '+tok}});if(!r.ok){if(r.status===401)throw new Error('Session expired');throw new Error('HTTP '+r.status)}
 const rows=await r.json();render(rows)}catch(x){$('out').innerHTML='<div class="err">'+esc(x.message)+'</div>';if(x.message==='Session expired'){localStorage.removeItem('adm_token');tok=null;hdr()}}}
