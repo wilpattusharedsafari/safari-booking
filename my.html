@@ -45,7 +45,7 @@ if(d.mine)h+='You requested a naturalist. If the others do not agree to share, y
 else h+='A traveller in your jeep has requested a naturalist. You only pay a share if you agree.'+(d.ok===true?'<br><b>You agreed.</b>':d.ok===false?'<br><b>You said no.</b>':'');
 h+='</p>';
 if(d.nat_share)h+='<p>Your naturalist share per person: <b>'+rs(d.nat_share)+'</b> (included above)</p>';
-if(!d.mine)h+='<button id="y">Yes, I will share</button><button id="no" style="background:#5b6678">No, thank you</button>';
+if(!d.mine&&d.ok!==true)h+='<button id="y">Yes, I will share</button><button id="no" style="background:#5b6678">No, thank you</button>';
 }
 h+='<hr><p><b>Others in your jeep</b></p>'+(d.others.length?d.others.map((x,i)=>'<p>Booking '+(i+1)+': '+Number(x.seats)+' seat(s), '+esc(x.status)+(d.asked?'<br>Naturalist: '+esc(x.nat):'')+'</p>').join(''):'<p class="m">No one else yet.</p>');
 }
