@@ -135,7 +135,7 @@ const bad=!p.date?'Select your safari date.':p.adults+p.kids.length<1?'Add at le
 if(bad){e.className='err';e.textContent=bad;return}$('go').disabled=true;
 try{const r=await fetch(SB+'/functions/v1/book',{method:'POST',headers:{'content-type':'application/json',apikey:KEY},body:JSON.stringify({payload:p,turnstile:tok})});const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||'Booking failed. Please try again.');
 const msg='*New Booking Request* '+j.ref+'\n'+p.name+'\n'+p.date+', '+p.session+'\nAdults: '+p.adults+', children: '+p.kids.length+'\nWhatsApp: '+p.whatsapp;
-$('f').hidden=true;const d=$('done');d.hidden=false;d.innerHTML='<h2>Request received</h2><div class="ok">'+esc(j.ref+', '+p.name)+'</div><p class="m">Pending confirmation. We will confirm on WhatsApp.</p><a class="wa" target="_blank" rel="noopener">Message us on WhatsApp</a>';d.querySelector('a').href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);d.scrollIntoView()}
+$('f').hidden=true;const d=$('done');d.hidden=false;d.innerHTML='<h2>Request received</h2><div class="ok">'+esc(j.ref+', '+p.name)+'</div><p class="m">Pending confirmation. We will confirm on WhatsApp.</p><p><a href="my.html">Check your price and jeep updates</a></p> <a class="wa" target="_blank" rel="noopener">Message us on WhatsApp</a>';d.querySelector('a.wa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);d.scrollIntoView()}
 catch(x){e.className='err';e.textContent=x.message;$('go').disabled=false;if(SITEKEY&&window.turnstile){turnstile.reset();tok=''}}};
 $('qabox').innerHTML=QA.map(x=>'<div class="qa"><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>').join('');
 $('d').min=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10);$('d').value='';seats(0,0);change();
